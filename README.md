@@ -74,5 +74,5 @@ python app/main.py
 ## 说明
 
 - 首页 UI 在 `web/index.html`，修改后 Python 版重启生效
-- CF Worker 版改 UI 时，把 `web/index.html` 内容替换到 `index.js` 顶部的 `INDEX_HTML` 常量，然后重新部署
+- CF Worker 版：首页 HTML 以 Base64 存在 `index.js` 顶部的 `INDEX_HTML_B64`，运行时解码。改 UI 后把 web/index.html 转成 Base64，替换 `INDEX_HTML_B64` 的值再部署
 - CF Worker 版免费额度：每天 10 万次请求，每分钟 1000 次限制
