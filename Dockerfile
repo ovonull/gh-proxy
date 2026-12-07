@@ -1,10 +1,11 @@
 FROM guysoft/uwsgi-nginx:python3.7
 
-LABEL maintainer="hunshcn <hunsh.cn@gmail.com>"
+LABEL maintainer="ovonull <ovonull@users.noreply.github.com>"
 
 RUN pip install flask requests
 
 COPY ./app /app
+COPY ./web /app/web
 WORKDIR /app
 
 # Make /app/* available to be imported by Python globally to better support several use cases like Alembic migrations.

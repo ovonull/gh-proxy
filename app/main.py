@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+from pathlib import Path
 
 import requests
 from flask import Flask, Response, redirect, request
@@ -15,11 +16,11 @@ from urllib.parse import quote
 # config
 # 分支文件使用jsDelivr镜像的开关，0为关闭，默认关闭
 jsdelivr = 0
-size_limit = 1024 * 1024 * 1024 * 999  # 允许的文件大小，默认999GB，相当于无限制了 https://github.com/hunshcn/gh-proxy/issues/8
+size_limit = 1024 * 1024 * 1024 * 999  # 允许的文件大小，默认999GB，相当于无限制
 
 """
   先生效白名单再匹配黑名单，pass_list匹配到的会直接302到jsdelivr而忽略设置
-  生效顺序 白->黑->pass，可以前往https://github.com/hunshcn/gh-proxy/issues/41 查看示例
+  生效顺序：白名单 -> 黑名单 -> pass
   每个规则一行，可以封禁某个用户的所有仓库，也可以封禁某个用户的特定仓库，下方用黑名单示例，白名单同理
   user1 # 封禁user1的所有仓库
   user1/repo1 # 封禁user1的repo1
@@ -34,15 +35,24 @@ pass_list = '''
 
 HOST = '127.0.0.1'  # 监听地址，建议监听本地然后由web服务器反代
 PORT = 80  # 监听端口
-ASSET_URL = 'https://hunshcn.github.io/gh-proxy'  # 主页
+# 首页从仓库内的 web/index.html 读取，不依赖外部站点。
+# 源码布局是 app/../web，容器布局是 /app/web，两处都找。
+def _find_index():
+    here = Path(__file__).resolve().parent
+    for candidate in (here.parent / 'web' / 'index.html', here / 'web' / 'index.html'):
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError('web/index.html not found')
+
+INDEX_FILE = _find_index()
 
 white_list = [tuple([x.replace(' ', '') for x in i.split('/')]) for i in white_list.split('\n') if i]
 black_list = [tuple([x.replace(' ', '') for x in i.split('/')]) for i in black_list.split('\n') if i]
 pass_list = [tuple([x.replace(' ', '') for x in i.split('/')]) for i in pass_list.split('\n') if i]
 app = Flask(__name__)
 CHUNK_SIZE = 1024 * 10
-index_html = requests.get(ASSET_URL, timeout=10).text
-icon_r = requests.get(ASSET_URL + '/favicon.ico', timeout=10).content
+index_html = INDEX_FILE.read_text(encoding='utf-8')
+icon_r = b''
 exp1 = re.compile(r'^(?:https?://)?github\.com/(?P<author>.+?)/(?P<repo>.+?)/(?:releases|archive)/.*$')
 exp2 = re.compile(r'^(?:https?://)?github\.com/(?P<author>.+?)/(?P<repo>.+?)/(?:blob|raw)/.*$')
 exp3 = re.compile(r'^(?:https?://)?github\.com/(?P<author>.+?)/(?P<repo>.+?)/(?:info|git-).*$')
@@ -61,7 +71,8 @@ def index():
 
 @app.route('/favicon.ico')
 def icon():
-    return Response(icon_r, content_type='image/vnd.microsoft.icon')
+    # 首页用了内联 SVG favicon，这里直接返回空响应。
+    return Response(status=204)
 
 
 def iter_content(self, chunk_size=1, decode_unicode=False):
