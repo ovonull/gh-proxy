@@ -175,7 +175,7 @@
   <p class="lead">粘贴 GitHub 链接，直接打开加速下载地址</p>
 
   <div class="card">
-    <form id="form" onsubmit="return go(event)">
+    <form id="form">
       <div class="input-row">
         <div class="input-wrap">
           <svg class="left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -316,6 +316,8 @@
     return false;
   }
 
+  document.getElementById('form').addEventListener('submit', go);
+
   input.addEventListener('input', function () { say(''); refreshPreview(); });
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); go(); }
@@ -326,6 +328,11 @@
   };
 
   document.getElementById('paste').onclick = async function () {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      say('当前环境不能读剪贴板，请手动粘贴', 'err');
+      input.focus();
+      return;
+    }
     try {
       var text = await navigator.clipboard.readText();
       input.value = text.trim();
@@ -341,6 +348,11 @@
     var url = normalize(input.value);
     if (!url) { say('请输入有效的 GitHub 文件链接', 'err'); return; }
     var target = accelerated(url);
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      preview.textContent = target;
+      say('当前环境不能复制，请手动选中上面的地址', 'err');
+      return;
+    }
     try {
       await navigator.clipboard.writeText(target);
       say('加速链接已复制', 'ok');
