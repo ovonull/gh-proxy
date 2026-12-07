@@ -168,6 +168,8 @@
   .history-item span:hover { color: var(--brand); }
   .history-item button { padding: 2px 7px; font-size: 11px; }
   footer { margin-top: 22px; font-size: 12px; color: var(--dim); text-align: center; }
+  footer a { color: var(--dim); text-decoration: none; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
+  footer a:hover { color: var(--brand); border-color: var(--brand); }
 
   @media (max-width: 560px) {
     .card { padding: 18px; }
@@ -261,7 +263,7 @@
       <div id="history"></div>
     </div>
   </div>
-  <footer>输入链接后跳转到本站加速地址</footer>
+  <footer><a href="https://github.com/ovonull/gh-proxy" target="_blank" rel="noopener">GitHub · ovonull/gh-proxy</a></footer>
 </div>
 <script>
 (function () {
