@@ -135,6 +135,28 @@
     transition: border-color .2s, color .2s;
   }
   .chip:hover { border-color: var(--brand); color: var(--text); }
+
+  .samples { display: flex; flex-direction: column; gap: 10px; }
+  .sample {
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .sample:hover { border-color: var(--brand); background: rgba(0,212,200,.05); }
+  .sample-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .sample-tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: var(--brand); color: var(--brand-text); font-weight: 600;
+  }
+  .sample-name { font-size: 12px; color: var(--sub); }
+  .sample-url {
+    font-size: 11px; color: var(--dim); word-break: break-all;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .sample-acc {
+    font-size: 11px; color: var(--brand); word-break: break-all; margin-top: 3px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
   .history-item {
     display: flex; align-items: center; gap: 8px; padding: 7px 0;
     border-bottom: 1px solid var(--line); font-size: 12px; color: var(--sub);
@@ -199,11 +221,38 @@
     </form>
 
     <div class="section">
-      <h2>示例</h2>
-      <div class="chips">
-        <button type="button" class="chip" data-url="https://github.com/user/repo/archive/refs/heads/main.zip">源码 ZIP</button>
-        <button type="button" class="chip" data-url="https://github.com/user/repo/releases/download/v1.0.0/app.zip">Release 文件</button>
-        <button type="button" class="chip" data-url="https://github.com/user/repo/blob/main/README.md">仓库文件</button>
+      <h2>支持的链接 · 点击复制加速地址</h2>
+      <div class="samples" id="samples">
+        <div class="sample" data-url="https://github.com/ovonull/gh-proxy/archive/refs/heads/master.zip">
+          <div class="sample-head"><span class="sample-tag">archive</span><span class="sample-name">源码打包下载</span></div>
+          <div class="sample-url" data-role="source"></div>
+          <div class="sample-acc" data-role="acc"></div>
+        </div>
+        <div class="sample" data-url="https://github.com/ovonull/gh-proxy/releases/download/v1.0.0/gh-proxy.zip">
+          <div class="sample-head"><span class="sample-tag">release</span><span class="sample-name">Release 附件</span></div>
+          <div class="sample-url" data-role="source"></div>
+          <div class="sample-acc" data-role="acc"></div>
+        </div>
+        <div class="sample" data-url="https://github.com/ovonull/gh-proxy/blob/master/index.js">
+          <div class="sample-head"><span class="sample-tag">blob</span><span class="sample-name">仓库单个文件</span></div>
+          <div class="sample-url" data-role="source"></div>
+          <div class="sample-acc" data-role="acc"></div>
+        </div>
+        <div class="sample" data-url="https://raw.githubusercontent.com/ovonull/gh-proxy/master/index.js">
+          <div class="sample-head"><span class="sample-tag">raw</span><span class="sample-name">原始文件</span></div>
+          <div class="sample-url" data-role="source"></div>
+          <div class="sample-acc" data-role="acc"></div>
+        </div>
+        <div class="sample" data-url="https://gist.githubusercontent.com/ovonull/0000000000000000000000000000000/raw/demo.py">
+          <div class="sample-head"><span class="sample-tag">gist</span><span class="sample-name">Gist 文件</span></div>
+          <div class="sample-url" data-role="source"></div>
+          <div class="sample-acc" data-role="acc"></div>
+        </div>
+        <div class="sample" data-url="https://github.com/ovonull/gh-proxy">
+          <div class="sample-head"><span class="sample-tag">clone</span><span class="sample-name">git clone 仓库</span></div>
+          <div class="sample-url" data-role="source"></div>
+          <div class="sample-acc" data-role="acc"></div>
+        </div>
       </div>
     </div>
 
@@ -246,6 +295,18 @@
 
   function accelerated(url) {
     return base() + url;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        say('加速链接已复制', 'ok');
+      }).catch(function () {
+        say('复制失败，请手动选中地址', 'err');
+      });
+    } else {
+      say('当前环境不能复制，请手动选中地址', 'err');
+    }
   }
 
   function say(text, kind) {
@@ -362,10 +423,14 @@
     }
   };
 
-  document.querySelectorAll('.chip[data-url]').forEach(function (el) {
+  document.querySelectorAll('.sample[data-url]').forEach(function (el) {
+    var src = el.getAttribute('data-url');
+    el.querySelector('[data-role="source"]').textContent = src;
+    el.querySelector('[data-role="acc"]').textContent = accelerated(src);
     el.onclick = function () {
-      input.value = el.getAttribute('data-url');
-      say(''); refreshPreview(); input.focus();
+      input.value = src;
+      say(''); refreshPreview();
+      copyText(accelerated(src));
     };
   });
 
